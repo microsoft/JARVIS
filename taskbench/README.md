@@ -228,10 +228,11 @@ Then based on the tool library, you can use the script `generate_graph.py` to ge
 
 ```bash
 python generate_graph.py \
-    --tool_desc tool_desc.json \
-    --dependency_type resource \
-    --data_dir data_multimedia
+    --tool_desc data_multimedia/tool_desc.json \
+    --dependency_type resource
 ```
+
+Alternatively, use `--data_dir data_multimedia` to read `tool_desc.json` from that directory. Both commands write `data_multimedia/graph_desc.json`, replacing any existing graph. Save any manual edits before regenerating it.
 
 > Note: The auto-generated tool graph may not be perfect. You can manually modify the tool graph to make it more reasonable. You can check the tool graph through the visualization tool `visualize_graph.py`. We recommend that you manually create the tool graph thoroughly, which will help you to generate a high-quality dataset.
 
