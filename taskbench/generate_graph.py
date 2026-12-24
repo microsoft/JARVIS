@@ -4,7 +4,12 @@ import click
 
 
 def graph_output_file(tool_file):
-    return os.path.join(os.path.dirname(tool_file), "graph_desc.json")
+    directory, basename = os.path.split(tool_file)
+    if basename.startswith("tools_"):
+        basename = "graph_" + basename[len("tools_"):]
+    else:
+        basename = "graph_desc.json"
+    return os.path.join(directory, basename)
 
 
 def generate_graph_resource(tool_file):
