@@ -1,5 +1,16 @@
 import json
+import os
 import click
+
+
+def graph_output_file(tool_file):
+    directory, basename = os.path.split(tool_file)
+    if basename.startswith("tools_"):
+        basename = "graph_" + basename[len("tools_"):]
+    else:
+        basename = "graph_desc.json"
+    return os.path.join(directory, basename)
+
 
 def generate_graph_resource(tool_file):
     with open(tool_file) as f:
@@ -16,7 +27,7 @@ def generate_graph_resource(tool_file):
                 if len(set(nodes[i]["output-type"]).intersection(set(nodes[j]["input-type"]))) > 0:
                     links.append({"source": nodes[i]["id"], "target": nodes[j]["id"], "type": list(set(nodes[i]["output-type"]).intersection(set(nodes[j]["input-type"])))[0]})
     graph = {"nodes": nodes, "links": links}
-    with open(tool_file.replace("tools", "graph"), 'w') as f:
+    with open(graph_output_file(tool_file), 'w') as f:
         json.dump(graph, f, indent=2)
 
 def generate_graph_temporal(tool_file):
@@ -39,7 +50,7 @@ def generate_graph_temporal(tool_file):
             if i != j:
                 links.append({"source": nodes[i]["id"], "target": nodes[j]["id"], "type": "complete"})
     graph = {"nodes": nodes, "links": links}
-    with open(tool_file.replace("tools", "graph"), 'w') as f:
+    with open(graph_output_file(tool_file), 'w') as f:
         json.dump(graph, f, indent=2)
 
 @click.command()
@@ -48,7 +59,10 @@ def generate_graph_temporal(tool_file):
 @click.option('--dependency_type', default='resource', help='Type of graph to generate')
 def generate_graph(tool_desc, data_dir, dependency_type):
     if tool_desc:
-        tool_file = tool_desc
+        if data_dir and not os.path.dirname(tool_desc):
+            tool_file = os.path.join(data_dir, tool_desc)
+        else:
+            tool_file = tool_desc
     else:
         tool_file = f"{data_dir}/graph_desc.json"
     if dependency_type == "temporal":
