@@ -59,6 +59,10 @@ def retrieve_reference(embedded_texts, filenames, question, k):
 
 
 def choose_tool(question, Tool_dic, tool_used, model_name):
+    available = available_tools(Tool_dic, tool_used)
+    if not available:
+        return -1
+    Tool_list = [f"ID: {key}\n{description}" for key, description in available.items()]
     chat = ChatOpenAI(model_name=model_name)
     template = "You are a helpful assistant."
     system_message_prompt = SystemMessagePromptTemplate.from_template(template)
@@ -78,11 +82,6 @@ def choose_tool(question, Tool_dic, tool_used, model_name):
     chat_prompt = ChatPromptTemplate.from_messages([system_message_prompt, human_message_prompt])
     chain = LLMChain(llm=chat, prompt=chat_prompt)
     ind = 0
-    Tool_list = []
-    for ele in Tool_dic:
-        for key in ele.keys():
-            if str(key) not in tool_used:
-                Tool_list.append(f'''ID: {key}\n{ele[key]}''')
     while True:
         try:
             result = chain.run(question=question,
@@ -95,6 +94,8 @@ def choose_tool(question, Tool_dic, tool_used, model_name):
                 return -1
             ind += 1
             continue
+    if not isinstance(clean_answer, dict) or str(clean_answer.get("ID")) not in available:
+        return -1
     return clean_answer
 
 
@@ -390,7 +391,7 @@ def retrieval(question, Tool_dic, dataset, tool_used, ind, model_name, index, pr
         return tool_id, "", "", "", ""
     tool_instruction = dataset[str(tool_id["ID"])]
     API_instruction = tool_instruction["tool_description"]
-    API_tool = tool_instruction["standardized_name"]
+    API_tool = tool_directory(tool_id["ID"], tool_instruction)
     API_list = []
     for ele in tool_instruction["tool_guidelines"].keys():
         API_list.append(ele)

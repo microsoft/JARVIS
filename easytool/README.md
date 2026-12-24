@@ -36,6 +36,14 @@ export RAPIDAPI_KEY="your_rapidapi_key_here"
 ```
 ### ToolBench
 You need first get the tool execution code (./data/toolenv/tools.) from the following link: [Google Drive](https://drive.google.com/drive/folders/1yBUQ732mPu-KclJnuQELEhtKakdXFc3J) or [Tsinghua Cloud](https://cloud.tsinghua.edu.cn/f/c9e50625743b40bfbe10/) and then save them to ./toolenv/tools
+
+Before running ToolBench, add a `standardized_name` field to the records in
+`data_toolbench/tool_instruction/toolbench_tool_instruction.json`. Use the exact
+name of the directory containing the tool's `api.py` under `--tool_root_dir`.
+For example, for `tools/category/my_tool/api.py`, set `"standardized_name": "my_tool"`.
+The bundled catalogue provides display names in `tool_name`. These may map to
+the same normalized name, so check them against the downloaded tools.
+
 To inference with LLMs, run the following commands:
 ```bash
 unzip data_toolbench/tool_instruction/API_description_embeddings.zip -d data_toolbench/tool_instruction/
