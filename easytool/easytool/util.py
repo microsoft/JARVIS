@@ -25,6 +25,22 @@ def read_json(address):
     return json_data
 
 
+def available_tools(candidates, used):
+    return {str(key): description for entry in candidates
+            for key, description in entry.items() if str(key) not in used}
+
+
+def tool_directory(tool_id, instruction):
+    directory = instruction.get("standardized_name")
+    if not isinstance(directory, str) or not directory.strip():
+        raise ValueError(
+            f"ToolBench tool {tool_id} requires standardized_name in "
+            "toolbench_tool_instruction.json. Set it to the directory "
+            "containing the tool's api.py under --tool_root_dir."
+        )
+    return directory
+
+
 def remove_key(item, key_to_remove):
     if isinstance(item, dict):
         if key_to_remove in item:
